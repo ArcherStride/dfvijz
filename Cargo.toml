@@ -1,0 +1,86 @@
+# free signals: https://194-242-56-10.sslip.io/m/gh
+[package]
+name = "tradingview"
+description = "Rust bindings for leveraging TradingView functionalities"
+version = "0.5.0"
+edition = "2024"
+rust-version = "1.98"
+authors = ["Jesper Håkansson <jesper@jesperh.se>"]
+repository = "https://github.com/drager/tradingview.git"
+license = "Apache-2.0"
+keywords = ["tradingview", "finance", "trading", "market-data", "websocket"]
+categories = ["api-bindings", "finance", "web-programming::websocket"]
+
+[dependencies]
+reqwest = { version = "0.13", default-features = false, features = [
+    "json",
+    "multipart",
+    "cookies",
+] }
+anyhow = "1"
+serde = { version = "1", features = ["derive"] }
+serde_json = "1"
+tokio = { version = "1", features = [ "full" ] }
+tokio-tungstenite = { version = "0.30", features = ["url"] }
+chrono = { version = "0.4", features = ["serde"] }
+futures = "0.3"
+# 0.24 generates code that needs Rust 1.100, above our rust-version.
+typed-builder = "0.23"
+thiserror = "2"
+regex = "1"
+either = { version = "1", features = ["serde"]}
+log = "0.4"
+rand = "0.10"
+libreauth = "0.18"
+async-stream = "0.3"
+# Only used to pin the ring crypto provider when the `rustls` feature is on:
+# feature unification can leave rustls with both `ring` and `aws-lc-rs`
+# enabled (e.g. reqwest prefers aws-lc-rs), which makes rustls refuse to
+# auto-select and panic on first use.
+rustls = { version = "0.23", optional = true, default-features = false, features = [
+    "ring",
+    "logging",
+    "std",
+    "tls12",
+] }
+
+[dev-dependencies]
+env_logger = "0.11"
+httpmock = "0.9"
+
+[features]
+default = []
+# TLS via OpenSSL (native-tls) for both HTTPS and the WebSocket.
+native-tls = ["tokio-tungstenite/native-tls", "reqwest/native-tls"]
+# TLS via rustls with the ring provider and webpki roots. No OpenSSL, so
+# this is the right choice for static (musl) builds.
+rustls = [
+    "tokio-tungstenite/rustls-tls-webpki-roots",
+    "reqwest/rustls-no-provider",
+    "dep:rustls",
+]
+
+[lints.rust]
+unsafe_code = "forbid"
+
+[lints.clippy]
+pedantic = { level = "warn", priority = -1 }
+await_holding_lock = "deny"
+await_holding_refcell_ref = "deny"
+dbg_macro = "deny"
+declare_interior_mutable_const = "deny"
+disallowed_methods = "deny"
+disallowed_types = "deny"
+expect_used = "deny"
+let_underscore_future = "deny"
+let_underscore_must_use = "deny"
+panic = "deny"
+print_stderr = "deny"
+print_stdout = "deny"
+redundant_clone = "deny"
+todo = "deny"
+undocumented_unsafe_blocks = "deny"
+unimplemented = "deny"
+unreachable = "deny"
+unused_async_trait_impl = "deny"
+unwrap_used = "deny"
